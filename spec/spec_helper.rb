@@ -1,5 +1,9 @@
 # frozen_string_literal: true
 
+# require 'uri' until teamcapybara/capybara#2865 is released in gem
+# as the capybara gem loads it indirectly
+require 'uri'
+
 require 'capybara'
 require 'capybara/rspec'
 require 'debug'

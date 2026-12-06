@@ -11,7 +11,10 @@ ENV BUNDLER_VERSION=${BUNDLER_VERSION}
 FROM ruby-base AS builder
 
 # Install base build packages
-ARG BASE_BUILD_PACKAGES='build-essential libyaml-dev'
+# Until teamcapybara/capybara#2865 is released in gem, git is needed
+# to install from github
+# ARG BASE_BUILD_PACKAGES='build-essential libyaml-dev'
+ARG BASE_BUILD_PACKAGES='build-essential libyaml-dev git'
 
 ARG BUNDLER_PATH=/usr/local/bundle
 
