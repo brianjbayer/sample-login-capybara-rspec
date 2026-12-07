@@ -2,10 +2,12 @@
 
 source 'https://rubygems.org'
 
-ruby '4.0.9'
+ruby '4.0.10'
 
 gem 'bundler-audit', require: false
-gem 'capybara'
+# Pinned until a release includes the Chromium 158+ storage-reset fix teamcapybara/capybara#2865
+gem 'capybara', git: 'https://github.com/teamcapybara/capybara.git',
+                ref: '0a1a87bbcee0b1380e3aa547cabc062e35946fdb'
 gem 'debug', '>= 1.0.0'
 gem 'parallel_tests'
 gem 'rake'

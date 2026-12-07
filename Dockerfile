@@ -1,17 +1,20 @@
 #--- Base Image ---
 # Ruby version must match that in Gemfile.lock
-ARG BASE_IMAGE=ruby:4.0.9-slim-trixie
+ARG BASE_IMAGE=ruby:4.0.10-slim-trixie
 FROM ${BASE_IMAGE} AS ruby-base
 
 # Use the same version of Bundler in the Gemfile.lock
-ARG BUNDLER_VERSION=4.0.24
+ARG BUNDLER_VERSION=4.1.1
 ENV BUNDLER_VERSION=${BUNDLER_VERSION}
 
 #--- Builder Stage ---
 FROM ruby-base AS builder
 
 # Install base build packages
-ARG BASE_BUILD_PACKAGES='build-essential libyaml-dev'
+# Until teamcapybara/capybara#2865 is released in gem, git is needed
+# to install from github
+# ARG BASE_BUILD_PACKAGES='build-essential libyaml-dev'
+ARG BASE_BUILD_PACKAGES='build-essential libyaml-dev git'
 
 ARG BUNDLER_PATH=/usr/local/bundle
 
