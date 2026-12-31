@@ -2,7 +2,7 @@
 
 source 'https://rubygems.org'
 
-ruby '4.0.10'
+ruby '4.1.0'
 
 gem 'bundler-audit', require: false
 # Pinned until a release includes the Chromium 158+ storage-reset fix teamcapybara/capybara#2865
