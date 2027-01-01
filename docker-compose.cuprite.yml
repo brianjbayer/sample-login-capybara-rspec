@@ -9,26 +9,26 @@ services:
       - HEADLESS
       # Must Use Static IP not service name DNS
       # of the chrome browser
-      - REMOTE_BROWSER=http:seleniumbrowser:9222
-      - REMOTE_BROWSER_HOSTNAME=http:seleniumbrowser
-      - REMOTE_BROWSER_PORT=9222
-      - WAIT_ON_ENDPOINT=http:seleniumbrowser:9222
+      - REMOTE_BROWSER=http://chromium:3000
+      - REMOTE_BROWSER_HOSTNAME=http:chromium
+      - REMOTE_BROWSER_PORT=3000
+      # - WAIT_ON_ENDPOINT=http:seleniumbrowser:9222
     depends_on:
-      - seleniumbrowser
+      - chromium
 
-  seleniumbrowser:
+  chromium:
     # The selenium/standalone-chromium image is multiplatform (arm64)
-    image: ${SELENIUM_IMAGE:-selenium/standalone-chromium:latest}
-    platform: ${SELENIUM_IMAGE_PLATFORM:-}
-    container_name: ${SELENIUM_HOSTNAME:-seleniumbrowser}
-    shm_size: 4gb
-    volumes:
-      - /dev/shm:/dev/shm
+    image: ${CHROMIUM_IMAGE:-ghcr.io/rubycdp/chromium:latest}
+    platform: ${CHROMIUM_IMAGE_PLATFORM:-}
+    container_name: ${CHROMIUM_HOSTNAME:-chromium}
+    # shm_size: 4gb
+    # volumes:
+    #   - /dev/shm:/dev/shm
     ports:
-      - "${SELENIUM_LOCALHOST_CDP_PORT:-9222}:9222"
-    environment:
-      - SE_START_XVFB=false # Optimizes resources if running headless
-      - SE_OPTS=--chrome-flags="--remote-debugging-port=9222 --remote-debugging-address=0.0.0.0 --remote-allow-origins=* --no-sandbox"
+      - "${CHROMIUM_LOCALHOST_CDP_PORT:-3000}:3000"
+    # environment:
+      # - SE_START_XVFB=false # Optimizes resources if running headless
+      # - SE_OPTS=--chrome-flags="--remote-debugging-port=9222 --remote-debugging-address=0.0.0.0 --remote-allow-origins=* --no-sandbox"
       # The number of browser sessions should correspond to parallelism
       # - SE_NODE_MAX_SESSIONS=2
     healthcheck:
