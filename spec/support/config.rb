@@ -35,5 +35,15 @@ module Config
     def self.remote_browser_url
       ENV.fetch('REMOTE_BROWSER', nil)
     end
+
+    module Cuprite
+      def self.slowmo
+        ENV.fetch('CUPRITE_SLOWMO', 0).to_f
+      end
+
+      def self.timeout
+        ENV.fetch('CUPRITE_TIMEOUT', 10).to_f
+      end
+    end
   end
 end

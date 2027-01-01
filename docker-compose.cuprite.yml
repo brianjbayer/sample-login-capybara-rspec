@@ -7,32 +7,21 @@ services:
     environment:
       - CAPYBARA_DRIVER=cuprite
       - HEADLESS
-      # Must Use Static IP not service name DNS
-      # of the chrome browser
+      - CUPRITE_SLOWMO
       - REMOTE_BROWSER=http://chromium:3000
-      - REMOTE_BROWSER_HOSTNAME=http:chromium
-      - REMOTE_BROWSER_PORT=3000
-      # - WAIT_ON_ENDPOINT=http:seleniumbrowser:9222
+      - WAIT_ON_ENDPOINT=http://chromium:3000
     depends_on:
-      - chromium
+      chromium:
+        condition: service_healthy
 
   chromium:
-    # The selenium/standalone-chromium image is multiplatform (arm64)
+    # The chromium image is multiplatform (arm64)
     image: ${CHROMIUM_IMAGE:-ghcr.io/rubycdp/chromium:latest}
     platform: ${CHROMIUM_IMAGE_PLATFORM:-}
     container_name: ${CHROMIUM_HOSTNAME:-chromium}
-    # shm_size: 4gb
-    # volumes:
-    #   - /dev/shm:/dev/shm
+    volumes:
+      - .:/app
     ports:
-      - "${CHROMIUM_LOCALHOST_CDP_PORT:-3000}:3000"
-    # environment:
-      # - SE_START_XVFB=false # Optimizes resources if running headless
-      # - SE_OPTS=--chrome-flags="--remote-debugging-port=9222 --remote-debugging-address=0.0.0.0 --remote-allow-origins=* --no-sandbox"
-      # The number of browser sessions should correspond to parallelism
-      # - SE_NODE_MAX_SESSIONS=2
-    healthcheck:
-      test: ["CMD-SHELL", '/opt/bin/check-grid.sh --host 0.0.0.0 --port 4444']
-      interval: 15s
-      timeout: 30s
-      retries: 5
+      - "${CHROMIUM_LOCALHOST_CDP_PORT:-3333}:3000"
+    environment:
+      - CONCURRENT:=${CHROMIUM_CONCURRENT:-4}

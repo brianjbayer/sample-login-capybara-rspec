@@ -13,7 +13,6 @@ feature 'User logs in' do
     expect(login_page).to be_displayed
   end
   scenario 'with valid credentials and is sent to the secure area' do
-    debugger
     login_page.login_with_valid_credentials
 
     # Allow at least 5 seconds for page to load
