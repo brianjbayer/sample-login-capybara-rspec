@@ -21,7 +21,6 @@ jobs:
     name: Build Development Image
     needs:
       - image-names
-    # TODO: Use version
     uses: brianjbayer/actions-image-cicd/.github/workflows/buildx_amd_arm_image.yml@v0.2
     with:
       image: ${{ needs.image-names.outputs.dev_image }}
@@ -68,6 +67,19 @@ jobs:
       login_username: ${{ secrets.LOGIN_USERNAME }}
       login_password: ${{ secrets.LOGIN_PASSWORD }}
 
+  vet-e2e-tests-deployment-cuprite:
+    name: Vet End-to-End Tests Cuprite (Deployment Image)
+    needs:
+      - image-names
+      - buildx-and-push-unvetted-image
+    uses: ./.github/workflows/run-e2e-tests-cuprite.yml
+    with:
+      e2e_tests_image: ${{ needs.image-names.outputs.unvetted_image }}
+      e2e_tests_command: "./script/dockercomposerun -cu"
+    secrets:
+      login_username: ${{ secrets.LOGIN_USERNAME }}
+      login_password: ${{ secrets.LOGIN_PASSWORD }}
+
   # End-to-End Tests (Dev Image)
   run-e2e-tests-development:
     name: Run End-to-End Tests (Development Image)
@@ -83,6 +95,19 @@ jobs:
       login_username: ${{ secrets.LOGIN_USERNAME }}
       login_password: ${{ secrets.LOGIN_PASSWORD }}
 
+  run-e2e-tests-development-cuprite:
+    name: Run End-to-End Tests Cuprite (Development Image)
+    needs:
+      - image-names
+      - buildx-and-push-dev-image
+    uses: ./.github/workflows/run-e2e-tests-cuprite.yml
+    with:
+      e2e_tests_image: ${{ needs.image-names.outputs.dev_image }}
+      e2e_tests_command: "./script/dockercomposerun -du bash -c './wait_on_endpoint && ./script/run -p tests'"
+    secrets:
+      login_username: ${{ secrets.LOGIN_USERNAME }}
+      login_password: ${{ secrets.LOGIN_PASSWORD }}
+
   # --- Promote Vetted Image If It Passes ---
 
   copy-branch-vetted-deploy-image:
@@ -91,6 +116,7 @@ jobs:
       - image-names
       - vet-lint-and-dependency-security
       - vet-e2e-tests-deployment
+      - vet-e2e-tests-deployment-cuprite
     uses: brianjbayer/actions-image-cicd/.github/workflows/copy_image.yml@v0.2
     with:
       source_image: ${{ needs.image-names.outputs.unvetted_image }}
