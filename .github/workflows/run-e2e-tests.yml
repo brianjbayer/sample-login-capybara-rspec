@@ -46,6 +46,7 @@ jobs:
       LOGIN_USERNAME: ${{ secrets.login_username }}
       LOGIN_PASSWORD: ${{ secrets.login_password }}
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout source
+        uses: actions/checkout@v7
       - name: dockercomposerun e2e tests
         run: ${{ inputs.e2e_tests_command }}

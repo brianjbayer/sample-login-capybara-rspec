@@ -1,0 +1,43 @@
+
+name: Run End-to-End Tests with Cuprite
+
+on:
+  workflow_call:
+    inputs:
+      runner:
+        description: "The type of runner for this workflow (Default: ubuntu-latest)"
+        required: false
+        type: string
+        default: ubuntu-latest
+      e2e_tests_image:
+        description: "The End-to-End tests image to run"
+        required: true
+        type: string
+      e2e_tests_command:
+        description: "The End-to-End tests command to run"
+        required: true
+        type: string
+
+    secrets:
+      login_username:
+        description: The username for the test login
+        required: true
+      login_password:
+        description: The password for the test login
+        required: true
+
+jobs:
+  e2e-tests-cuprite:
+    name: End-to-End Tests Cuprite
+    runs-on: ${{ inputs.runner }}
+    env:
+      BROWSERTESTS_IMAGE: ${{ inputs.e2e_tests_image }}
+      BASE_URL: "https://the-internet.herokuapp.com"
+      LOGIN_USERNAME: ${{ secrets.login_username }}
+      LOGIN_PASSWORD: ${{ secrets.login_password }}
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v7
+
+      - name: dockercomposerun e2e tests with cuprite
+        run: ${{ inputs.e2e_tests_command }}

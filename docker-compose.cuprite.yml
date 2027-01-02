@@ -1,0 +1,27 @@
+# WIP: docker compose -f docker-compose.yml  -f docker-compose.cuprite.yml -f docker-compose.dev.yml run --rm --service-ports browsertests
+# must find host ip not servicename DNS of cupritebrowser
+# docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' sample-login-capybara-rspec-cupritebrowser-1
+
+services:
+  browsertests:
+    environment:
+      - CAPYBARA_DRIVER=cuprite
+      - HEADLESS
+      - CUPRITE_SLOWMO
+      - REMOTE_BROWSER=http://chromium:3000
+      - WAIT_ON_ENDPOINT=http://chromium:3000
+    depends_on:
+      chromium:
+        condition: service_healthy
+
+  chromium:
+    # The chromium image is multiplatform (arm64)
+    image: ${CHROMIUM_IMAGE:-ghcr.io/rubycdp/chromium:latest}
+    platform: ${CHROMIUM_IMAGE_PLATFORM:-}
+    container_name: ${CHROMIUM_HOSTNAME:-chromium}
+    volumes:
+      - .:/app
+    ports:
+      - "${CHROMIUM_LOCALHOST_CDP_PORT:-3333}:3000"
+    environment:
+      - CONCURRENT:=${CHROMIUM_CONCURRENT:-4}

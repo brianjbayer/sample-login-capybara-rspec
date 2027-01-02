@@ -1,6 +1,7 @@
 services:
   browsertests:
     environment:
+      - CAPYBARA_DRIVER=selenium
       - BROWSER_TYPE=${BROWSER_TYPE:-chrome}
       - HEADLESS
       - REMOTE_BROWSER=http://${SELENIUM_HOSTNAME:-seleniumbrowser}:4444/wd/hub
@@ -20,8 +21,9 @@ services:
       - "${SELENIUM_LOCALHOST_VNC_PORT:-5900}:5900"
       - "${SELENIUM_LOCALHOST_VNC_WEB_PORT:-7900}:7900"
     environment:
+      - SE_NODE_OVERRIDE_MAX_SESSIONS=true
       # The number of browser sessions should correspond to parallelism
-      - SE_NODE_MAX_SESSIONS=2
+      - SE_NODE_MAX_SESSIONS=${SE_NODE_MAX_SESSIONS:-2}
     healthcheck:
       test: ["CMD-SHELL", '/opt/bin/check-grid.sh --host 0.0.0.0 --port 4444']
       interval: 15s
